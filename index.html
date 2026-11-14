@@ -3,206 +3,195 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Wunschverzeichnis</title>
+    <title>WunschAtelier</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .canvas-item {
+            position: absolute;
+            cursor: move;
+            user-select: none;
+            touch-action: none;
+        }
+    </style>
 </head>
-<body class="bg-slate-50 min-h-screen font-sans text-slate-800">
-    <div class="max-w-3xl mx-auto px-4 py-12">
-        <!-- Header -->
-        <header class="text-center mb-10">
-            <h1 id="app-title" class="text-3xl font-semibold tracking-tight text-slate-900 mb-2">Wunschverzeichnis</h1>
-            <p id="app-subtitle" class="text-slate-500 text-sm">Persönliche Wunschliste erstellen und per Direktlink teilen.</p>
-        </header>
+<body class="bg-slate-100 min-h-screen font-sans text-slate-800 flex flex-col">
 
-        <!-- Main Container -->
-        <main class="space-y-6">
-            <!-- Creator / Edit Section -->
-            <div id="edit-section" class="bg-white p-8 rounded-xl shadow-sm border border-slate-200">
-                <h2 class="text-lg font-medium text-slate-900 mb-6 pb-2 border-b border-slate-100">Konfiguration</h2>
-                
-                <form id="wishlist-form" class="space-y-5">
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <div class="md:col-span-2">
-                            <label class="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-1.5">Titel / Name</label>
-                            <input type="text" id="owner-name" placeholder="z. B. Wunschliste Anna" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none transition">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-1.5">Design-Stil</label>
-                            <select id="theme-select" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none transition">
-                                <option value="slate">Slate / Clean</option>
-                                <option value="minimal">Monochrom</option>
-                                <option value="warm">Warm / Sand</option>
-                            </select>
-                        </div>
-                    </div>
+    <!-- Top Navigation / Toolbar -->
+    <header class="bg-white border-b border-slate-200 px-6 py-4 flex flex-wrap justify-between items-center shadow-sm gap-4">
+        <div>
+            <h1 id="app-title" class="text-xl font-semibold tracking-tight text-slate-900">WunschAtelier</h1>
+            <p class="text-xs text-slate-500">Visuelles Wunsch-Board per Direktlink teilen</p>
+        </div>
 
-                    <div>
-                        <label class="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-1.5">Anlass (optional)</label>
-                        <input type="text" id="wish-occasion" placeholder="z. B. Geburtstag, Weihnachten" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none transition">
-                    </div>
+        <div id="toolbar" class="flex flex-wrap items-center gap-2">
+            <!-- Objekt hinzufügen -->
+            <select id="object-type" class="px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                <option value="🎄">Objekt: Tannenbaum</option>
+                <option value="🎂">Objekt: Torte</option>
+                <option value="🎁">Objekt: Geschenk</option>
+                <option value="⭐">Objekt: Stern</option>
+                <option value="🎈">Objekt: Ballon</option>
+                <option value="💍">Objekt: Ring / Schmuck</option>
+                <option value="🎧">Objekt: Technik / Kopfhörer</option>
+            </select>
+            <button id="add-object-btn" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium px-3 py-1.5 rounded-lg transition">
+                + Objekt
+            </button>
 
-                    <div class="pt-4 border-t border-slate-100">
-                        <h3 class="text-sm font-medium text-slate-900 mb-4">Neuen Eintrag hinzufügen</h3>
-                        <div class="space-y-4">
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div>
-                                    <label class="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-1.5">Produktbezeichnung</label>
-                                    <input type="text" id="item-name" placeholder="Artikelbezeichnung" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none transition">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-1.5">Preis (ca.)</label>
-                                    <input type="text" id="item-price" placeholder="0,00 EUR" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none transition">
-                                </div>
-                            </div>
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div>
-                                    <label class="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-1.5">Produkt-URL</label>
-                                    <input type="url" id="item-url" placeholder="https://..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none transition">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-1.5">Bild-URL</label>
-                                    <input type="url" id="item-image" placeholder="https://..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none transition">
-                                </div>
-                            </div>
-                            <div>
-                                <label class="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-1.5">Anmerkungen</label>
-                                <textarea id="item-note" rows="2" placeholder="Größe, Farbe oder Optionen" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none transition"></textarea>
-                            </div>
-                        </div>
-                    </div>
+            <!-- Text hinzufügen -->
+            <div class="h-4 w-px bg-slate-300 mx-1"></div>
+            <input type="text" id="quick-text" placeholder="Text eingeben..." class="px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs w-36 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <select id="font-family" class="px-2 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs">
+                <option value="sans-serif">Modern</option>
+                <option value="serif">Klassisch</option>
+                <option value="monospace">Mono</option>
+                <option value="cursive">Verspielt</option>
+            </select>
+            <button id="add-text-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium px-3 py-1.5 rounded-lg transition">
+                + Text
+            </button>
 
-                    <button type="button" id="add-item-btn" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-medium py-2.5 px-4 rounded-lg text-sm transition shadow-sm">
-                        Eintrag hinzufügen
-                    </button>
-                </form>
+            <!-- Teilen -->
+            <div class="h-4 w-px bg-slate-300 mx-1"></div>
+            <button id="generate-link-btn" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium px-4 py-1.5 rounded-lg transition shadow-sm">
+                Link generieren
+            </button>
+            <button id="switch-edit-btn" class="hidden text-xs font-medium text-indigo-600 hover:underline px-2">
+                Bearbeiten
+            </button>
+        </div>
+    </header>
 
-                <!-- Share Box -->
-                <div class="mt-8 pt-6 border-t border-slate-100">
-                    <button id="generate-link-btn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-3 px-4 rounded-lg text-sm transition shadow-sm">
-                        Freigabe-Link generieren
-                    </button>
-                    <div id="share-output" class="mt-4 hidden">
-                        <label class="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-1.5">Direktlink für Familie & Freunde</label>
-                        <div class="flex gap-2">
-                            <input type="text" id="share-url" readonly class="w-full px-3.5 py-2 bg-slate-100 border border-slate-300 rounded-lg text-xs font-mono text-slate-600 select-all">
-                            <button id="copy-btn" class="bg-slate-800 hover:bg-slate-900 text-white px-4 py-2 rounded-lg text-xs font-medium transition whitespace-nowrap">Kopieren</button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Wishlist Display Section -->
-            <div id="display-card" class="bg-white p-8 rounded-xl shadow-sm border border-slate-200">
-                <div class="flex justify-between items-center mb-6 pb-2 border-b border-slate-100">
-                    <h2 id="list-heading" class="text-lg font-medium text-slate-900">Übersicht</h2>
-                    <button id="switch-mode-btn" class="text-xs font-medium text-indigo-600 hover:underline hidden">Bearbeitungsmodus</button>
-                </div>
-                <div id="items-container" class="space-y-4">
-                    <p id="empty-state" class="text-slate-400 text-center py-8 text-sm">Keine Einträge vorhanden.</p>
-                </div>
-            </div>
-        </main>
-
-        <footer class="text-center mt-12 text-xs text-slate-400">
-            Hosted on GitHub Pages
-        </footer>
+    <!-- Share Link Modal / Bar -->
+    <div id="share-bar" class="hidden bg-indigo-50 border-b border-indigo-100 px-6 py-3 flex items-center justify-between gap-4">
+        <span class="text-xs font-medium text-indigo-900">Dein personalisierter Link für Familie & Freunde:</span>
+        <div class="flex gap-2 flex-1 max-w-xl">
+            <input type="text" id="share-url" readonly class="w-full px-3 py-1 bg-white border border-indigo-200 rounded text-xs font-mono text-slate-600 select-all">
+            <button id="copy-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1 rounded text-xs transition">Kopieren</button>
+        </div>
     </div>
 
-    <script>
-        let wishlistData = { owner: "", occasion: "", theme: "slate", items: [] };
+    <!-- Main Workspace / Canvas Area -->
+    <main class="flex-1 relative overflow-hidden bg-white m-4 rounded-xl border border-slate-200 shadow-sm" id="canvas-container" style="min-height: 70vh;">
+        <div id="empty-hint" class="absolute inset-0 flex items-center justify-center text-slate-400 text-sm pointer-events-none">
+            Füge oben Objekte oder Texte hinzu und verschiebe sie per Mausklick an deinen Wunschplatz!
+        </div>
+    </main>
 
-        const ownerInput = document.getElementById('owner-name');
-        const occasionInput = document.getElementById('wish-occasion');
-        const themeSelect = document.getElementById('theme-select');
-        const itemNameInput = document.getElementById('item-name');
-        const itemPriceInput = document.getElementById('item-price');
-        const itemUrlInput = document.getElementById('item-url');
-        const itemImageInput = document.getElementById('item-image');
-        const itemNoteInput = document.getElementById('item-note');
-        const addItemBtn = document.getElementById('add-item-btn');
-        const itemsContainer = document.getElementById('items-container');
-        const emptyState = document.getElementById('empty-state');
+    <footer class="text-center py-4 text-xs text-slate-400">
+        WunschAtelier – Hosted on GitHub Pages
+    </footer>
+
+    <script>
+        let boardData = { items: [] };
+        let activeId = null;
+        let isDragging = false;
+        let startX, startY;
+        let currentMode = 'edit'; // 'edit' or 'view'
+
+        const container = document.getElementById('canvas-container');
+        const emptyHint = document.getElementById('empty-hint');
+        const addObjectBtn = document.getElementById('add-object-btn');
+        const objectTypeSelect = document.getElementById('object-type');
+        const addTextBtn = document.getElementById('add-text-btn');
+        const quickTextInput = document.getElementById('quick-text');
+        const fontFamilySelect = document.getElementById('font-family');
         const generateLinkBtn = document.getElementById('generate-link-btn');
-        const shareOutput = document.getElementById('share-output');
+        const shareBar = document.getElementById('share-bar');
         const shareUrlInput = document.getElementById('share-url');
         const copyBtn = document.getElementById('copy-btn');
-        const appTitle = document.getElementById('app-title');
-        const appSubtitle = document.getElementById('app-subtitle');
-        const editSection = document.getElementById('edit-section');
-        const switchModeBtn = document.getElementById('switch-mode-btn');
-        const listHeading = document.getElementById('list-heading');
+        const switchEditBtn = document.getElementById('switch-edit-btn');
+        const toolbar = document.getElementById('toolbar');
 
-        function applyTheme(theme) {
-            if (theme === 'minimal') {
-                addItemBtn.className = "w-full bg-black hover:bg-slate-800 text-white font-medium py-2.5 px-4 rounded-lg text-sm transition shadow-sm";
-            } else if (theme === 'warm') {
-                addItemBtn.className = "w-full bg-amber-800 hover:bg-amber-900 text-white font-medium py-2.5 px-4 rounded-lg text-sm transition shadow-sm";
-            } else {
-                addItemBtn.className = "w-full bg-slate-900 hover:bg-slate-800 text-white font-medium py-2.5 px-4 rounded-lg text-sm transition shadow-sm";
-            }
-        }
-
-        themeSelect.addEventListener('change', (e) => {
-            wishlistData.theme = e.target.value;
-            applyTheme(wishlistData.theme);
-        });
-
+        // URL Hash beim Start auslesen
         function loadFromHash() {
-            if (window.location.hash.startsWith('#data=')) {
+            if (window.location.hash.startsWith('#board=')) {
                 try {
-                    const encoded = window.location.hash.replace('#data=', '');
+                    const encoded = window.location.hash.replace('#board=', '');
                     const jsonString = decodeURIComponent(escape(atob(encoded)));
-                    wishlistData = JSON.parse(jsonString);
-                    if (!wishlistData.theme) wishlistData.theme = 'slate';
-                    themeSelect.value = wishlistData.theme;
-                    applyTheme(wishlistData.theme);
-                    renderViewMode();
+                    boardData = JSON.parse(jsonString);
+                    renderBoard();
+                    setMode('view');
                 } catch (e) {
-                    console.error("Fehler beim Laden:", e);
+                    console.error("Fehler beim Laden des Boards", e);
                 }
             }
         }
 
-        function renderItems() {
-            itemsContainer.innerHTML = '';
-            if (wishlistData.items.length === 0) {
-                itemsContainer.appendChild(emptyState);
-                emptyState.style.display = 'block';
+        function setMode(mode) {
+            currentMode = mode;
+            if (mode === 'view') {
+                toolbar.style.display = 'none';
+                switchEditBtn.classList.remove('hidden');
+                emptyHint.style.display = 'none';
+            } else {
+                toolbar.style.display = 'flex';
+                switchEditBtn.classList.add('hidden');
+                shareBar.classList.add('hidden');
+                renderBoard();
+            }
+        }
+
+        switchEditBtn.addEventListener('click', () => setMode('edit'));
+
+        function renderBoard() {
+            // Alte Elemente entfernen (außer empty-hint)
+            document.querySelectorAll('.canvas-item').forEach(el => el.remove());
+
+            if (boardData.items.length === 0) {
+                if (currentMode === 'edit') emptyHint.style.display = 'flex';
                 return;
             }
-            emptyState.style.display = 'none';
+            emptyHint.style.display = 'none';
 
-            wishlistData.items.forEach((item, index) => {
-                const card = document.createElement('div');
-                card.className = "flex flex-col sm:flex-row justify-between items-start sm:items-center p-4 bg-slate-50/50 rounded-lg border border-slate-200/80 gap-4";
-                
-                let imgHtml = '';
-                if (item.imageUrl) {
-                    imgHtml = `<img src="${escapeHtml(item.imageUrl)}" alt="" class="w-14 h-14 object-cover rounded border border-slate-200 bg-white flex-shrink-0">`;
+            boardData.items.forEach((item) => {
+                const el = document.createElement('div');
+                el.className = 'canvas-item p-2 bg-white/80 backdrop-blur border border-slate-200/60 rounded-lg shadow-sm hover:border-indigo-400 transition-shadow';
+                el.style.left = item.x + 'px';
+                el.style.top = item.y + 'px';
+                el.style.fontSize = (item.size || 24) + 'px';
+                if (item.font) el.style.fontFamily = item.font;
+
+                if (item.type === 'object') {
+                    el.innerHTML = `<span class="select-none">${item.content}</span>`;
+                } else {
+                    el.innerHTML = `<span class="select-none text-sm text-slate-800 font-medium" style="font-family: ${item.font}">${escapeHtml(item.content)}</span>`;
                 }
 
-                let linkHtml = '';
-                if (item.url) {
-                    linkHtml = `<a href="${item.url}" target="_blank" rel="noopener noreferrer" class="text-xs font-medium text-indigo-600 hover:underline">Produkt öffnen</a>`;
+                // Lösch-Button im Bearbeitungsmodus
+                if (currentMode === 'edit') {
+                    const deleteBtn = document.createElement('button');
+                    deleteBtn.className = 'absolute -top-2 -right-2 bg-rose-500 text-white rounded-full w-5 h-5 text-xs flex items-center justify-center opacity-0 hover:opacity-100 transition shadow';
+                    deleteBtn.innerHTML = '&times;';
+                    deleteBtn.onclick = (e) => {
+                        e.stopPropagation();
+                        boardData.items = boardData.items.filter(i => i.id !== item.id);
+                        renderBoard();
+                    };
+                    el.appendChild(deleteBtn);
+
+                    // Drag & Drop Logik
+                    el.addEventListener('pointerdown', (e) => {
+                        activeId = item.id;
+                        startX = e.clientX - item.x;
+                        startY = e.clientY - item.y;
+                        el.setPointerCapture(e.pointerId);
+                    });
+
+                    el.addEventListener('pointermove', (e) => {
+                        if (activeId !== item.id) return;
+                        item.x = Math.max(0, e.clientX - startX);
+                        item.y = Math.max(0, e.clientY - startY);
+                        el.style.left = item.x + 'px';
+                        el.style.top = item.y + 'px';
+                    });
+
+                    el.addEventListener('pointerup', () => {
+                        activeId = null;
+                    });
                 }
 
-                card.innerHTML = `
-                    <div class="flex items-center gap-4 flex-1 w-full">
-                        ${imgHtml}
-                        <div class="space-y-1 flex-1">
-                            <div class="flex items-center gap-2 flex-wrap">
-                                <h4 class="font-medium text-slate-900 text-sm">${escapeHtml(item.name)}</h4>
-                                ${item.price ? `<span class="text-xs text-slate-500 font-mono">${escapeHtml(item.price)}</span>` : ''}
-                            </div>
-                            ${item.note ? `<p class="text-xs text-slate-500">${escapeHtml(item.note)}</p>` : ''}
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-4 w-full sm:w-auto justify-end">
-                        ${linkHtml}
-                        <button onclick="removeItem(${index})" class="text-xs text-rose-500 hover:text-rose-700 font-medium">Entfernen</button>
-                    </div>
-                `;
-                itemsContainer.appendChild(card);
+                container.appendChild(el);
             });
         }
 
@@ -210,123 +199,58 @@
             return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
         }
 
-        addItemBtn.addEventListener('click', () => {
-            const name = itemNameInput.value.trim();
-            if (!name) {
-                alert("Bitte eine Produktbezeichnung eingeben.");
-                return;
-            }
-            wishlistData.owner = ownerInput.value.trim() || "Wunschverzeichnis";
-            wishlistData.occasion = occasionInput.value.trim();
-            wishlistData.theme = themeSelect.value;
-
-            wishlistData.items.push({
-                name: name,
-                price: itemPriceInput.value.trim(),
-                url: itemUrlInput.value.trim(),
-                imageUrl: itemImageInput.value.trim(),
-                note: itemNoteInput.value.trim()
+        // Objekt hinzufügen
+        addObjectBtn.addEventListener('click', () => {
+            const icon = objectTypeSelect.value;
+            boardData.items.push({
+                id: Date.now() + Math.random(),
+                type: 'object',
+                content: icon,
+                x: 50 + Math.random() * 100,
+                y: 50 + Math.random() * 100,
+                size: 40
             });
-
-            itemNameInput.value = '';
-            itemPriceInput.value = '';
-            itemUrlInput.value = '';
-            itemImageInput.value = '';
-            itemNoteInput.value = '';
-
-            renderItems();
+            renderBoard();
         });
 
-        window.removeItem = function(index) {
-            if(editSection.style.display === 'none') return;
-            wishlistData.items.splice(index, 1);
-            renderItems();
-        }
+        // Text hinzufügen
+        addTextBtn.addEventListener('click', () => {
+            const text = quickTextInput.value.trim();
+            if (!text) return;
+            const font = fontFamilySelect.value;
+            boardData.items.push({
+                id: Date.now() + Math.random(),
+                type: 'text',
+                content: text,
+                x: 80 + Math.random() * 100,
+                y: 80 + Math.random() * 100,
+                font: font,
+                size: 16
+            });
+            quickTextInput.value = '';
+            renderBoard();
+        });
 
+        // Link generieren
         generateLinkBtn.addEventListener('click', () => {
-            wishlistData.owner = ownerInput.value.trim() || "Wunschverzeichnis";
-            wishlistData.occasion = occasionInput.value.trim();
-            wishlistData.theme = themeSelect.value;
-
-            if (wishlistData.items.length === 0) {
-                alert("Bitte fügen Sie mindestens einen Eintrag hinzu.");
+            if (boardData.items.length === 0) {
+                alert("Bitte platziere mindestens ein Element auf dem Board.");
                 return;
             }
-
-            const jsonString = JSON.stringify(wishlistData);
+            const jsonString = JSON.stringify(boardData);
             const encoded = btoa(unescape(encodeURIComponent(jsonString)));
-            const shareUrl = window.location.origin + window.location.pathname + '#data=' + encoded;
+            const shareUrl = window.location.origin + window.location.pathname + '#board=' + encoded;
 
             shareUrlInput.value = shareUrl;
-            shareOutput.classList.remove('hidden');
+            shareBar.classList.remove('hidden');
             shareUrlInput.select();
         });
 
         copyBtn.addEventListener('click', () => {
             shareUrlInput.select();
             navigator.clipboard.writeText(shareUrlInput.value);
-            copyBtn.textContent = "Kopiert";
+            copyBtn.textContent = "Kopiert!";
             setTimeout(() => copyBtn.textContent = "Kopieren", 2000);
-        });
-
-        function renderViewMode() {
-            if (wishlistData.owner) {
-                appTitle.textContent = wishlistData.owner;
-                if (wishlistData.occasion) {
-                    appSubtitle.textContent = `Anlass: ${wishlistData.occasion}`;
-                }
-            }
-            editSection.style.display = 'none';
-            switchModeBtn.classList.remove('hidden');
-            listHeading.textContent = `Einträge (${wishlistData.items.length})`;
-            
-            itemsContainer.innerHTML = '';
-            if (wishlistData.items.length === 0) {
-                itemsContainer.innerHTML = '<p class="text-slate-400 text-center py-8 text-sm">Keine Einträge vorhanden.</p>';
-                return;
-            }
-            wishlistData.items.forEach((item) => {
-                const card = document.createElement('div');
-                card.className = "flex flex-col sm:flex-row justify-between items-start sm:items-center p-4 bg-slate-50/50 rounded-lg border border-slate-200/80 gap-4";
-                
-                let imgHtml = '';
-                if (item.imageUrl) {
-                    imgHtml = `<img src="${escapeHtml(item.imageUrl)}" alt="" class="w-14 h-14 object-cover rounded border border-slate-200 bg-white flex-shrink-0">`;
-                }
-
-                let linkHtml = '';
-                if (item.url) {
-                    linkHtml = `<a href="${item.url}" target="_blank" rel="noopener noreferrer" class="text-xs font-medium text-indigo-600 hover:underline">Produkt öffnen</a>`;
-                }
-
-                card.innerHTML = `
-                    <div class="flex items-center gap-4 flex-1 w-full">
-                        ${imgHtml}
-                        <div class="space-y-1 flex-1">
-                            <div class="flex items-center gap-2 flex-wrap">
-                                <h4 class="font-medium text-slate-900 text-sm">${escapeHtml(item.name)}</h4>
-                                ${item.price ? `<span class="text-xs text-slate-500 font-mono">${escapeHtml(item.price)}</span>` : ''}
-                            </div>
-                            ${item.note ? `<p class="text-xs text-slate-500">${escapeHtml(item.note)}</p>` : ''}
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-4">${linkHtml}</div>
-                `;
-                itemsContainer.appendChild(card);
-            });
-        }
-
-        switchModeBtn.addEventListener('click', () => {
-            editSection.style.display = 'block';
-            switchModeBtn.classList.add('hidden');
-            ownerInput.value = wishlistData.owner !== "Wunschverzeichnis" ? wishlistData.owner : "";
-            occasionInput.value = wishlistData.occasion || "";
-            themeSelect.value = wishlistData.theme || "slate";
-            applyTheme(wishlistData.theme);
-            appTitle.textContent = "Wunschverzeichnis";
-            appSubtitle.textContent = "Persönliche Wunschliste erstellen und per Direktlink teilen.";
-            listHeading.textContent = "Übersicht";
-            renderItems();
         });
 
         loadFromHash();
